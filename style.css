@@ -293,3 +293,34 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
     line-height: 1.6;
   }
 }
+/* === Скандинавская типографика и рунический орнамент === */
+
+h1, h2, h3, h4,
+.level-title,
+.card-title,
+.article-title,
+.item-title {
+  font-family: 'Philosopher', Georgia, serif !important;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+.rune-divider {
+  font-family: 'Noto Sans Runic', sans-serif;
+  text-align: center;
+  font-size: 1.1rem;
+  letter-spacing: 0.35em;
+  color: #8c6d46;
+  margin: 12px auto 20px;
+  opacity: 0.85;
+  user-select: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .rune-divider {
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+  }
+}
