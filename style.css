@@ -136,15 +136,6 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
   margin-bottom: 4px;
 }
 
-.card h3::before {
-  content: "ᛟ ";
-  font-family: 'Noto Sans Runic', sans-serif;
-  font-weight: 400;
-  font-size: 1.15rem;
-  color: var(--accent);
-  margin-right: 4px;
-}
-
 .etymology {
   font-family: 'Philosopher', Georgia, serif;
   font-style: italic;
