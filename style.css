@@ -189,7 +189,6 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
   line-height: 1.7;
 }
 
-/* Активная ссылка на существующую карточку */
 .wiki-link {
   color: var(--primary);
   font-weight: 600;
@@ -201,7 +200,6 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
 
 .wiki-link:hover { color: #ffffff; background: var(--primary); border-radius: 2px; }
 
-/* Ссылка на карточку, которая ещё пишется */
 .wiki-link-pending {
   color: var(--text-muted);
   border-bottom: 1px dashed var(--border-rune);
@@ -214,4 +212,84 @@ input[type="text"]:focus, select:focus { border-color: var(--primary); }
   border-top: 1px solid #d9e2ec;
   padding-top: 12px;
   margin-top: 15px;
+}
+
+/* Адаптация под мобильные устройства */
+@media (max-width: 680px) {
+  body {
+    padding: 8px;
+  }
+
+  .container {
+    padding: 20px 15px;
+    border-width: 1px;
+  }
+
+  header {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+  }
+
+  .controls {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"], select {
+    width: 100%;
+    min-width: 100%;
+    font-size: 16px; /* Предотвращает автозум на iPhone при нажатии на поиск */
+    padding: 12px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card h3 {
+    font-size: 1.35rem;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+    align-items: flex-end; /* Карточка выезжает снизу, как шторка в приложениях */
+  }
+
+  .modal-content {
+    padding: 25px 18px;
+    max-height: 85vh;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .close-btn {
+    top: 10px;
+    right: 15px;
+    font-size: 2rem;
+    padding: 5px;
+  }
+
+  .modal-title {
+    font-size: 1.65rem;
+    padding-right: 25px;
+  }
+
+  .modal-text {
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
 }
