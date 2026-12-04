@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Цифровой Иггдрасиль — Корпус культурных кодов</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Цифровой Иггдрасиль</h1>
+    <div class="subtitle">Многоуровневая модель культурных кодов скандинавской мифологии</div>
+    <div class="stats" id="corpusStats"></div>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Поиск по понятиям, этимологии или текстам...">
+    <select id="levelFilter">
+      <option value="all">Все уровни Иггдрасиля</option>
+      <option value="Уровень VI (Дух/Душа)">Уровень VI (Дух/Душа)</option>
+      <option value="Уровень V (Флора и Фауна)">Уровень V (Флора и Фауна)</option>
+      <option value="Уровень IV (Предметы)">Уровень IV (Предметы)</option>
+      <option value="Уровень III (Время)">Уровень III (Время)</option>
+      <option value="Уровень II (Пространство)">Уровень II (Пространство)</option>
+      <option value="Уровень I (Тело)">Уровень I (Тело)</option>
+    </select>
+    <select id="groupFilter">
+      <option value="all">Все тематические группы</option>
+    </select>
+  </div>
+
+  <div class="grid" id="cardsGrid"></div>
+</div>
+
+<!-- Всплывающая карточка -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content">
+    <button class="close-btn" id="closeModal">&times;</button>
+    <div class="badge" id="modalLevel"></div>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <div class="etymology" id="modalEtymology"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-source" id="modalSource"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  const grid = document.getElementById('cardsGrid');
+  const searchInput = document.getElementById('searchInput');
+  const levelFilter = document.getElementById('levelFilter');
+  const groupFilter = document.getElementById('groupFilter');
+  const modalOverlay = document.getElementById('modalOverlay');
+
+  // Заполняем фильтр групп автоматически из data.js
+  const uniqueGroups = [...new Set(corpusData.map(item => item.group))];
+  uniqueGroups.forEach(group => {
+    const opt = document.createElement('option');
+    opt.value = group;
+    opt.textContent = group;
+    groupFilter.appendChild(opt);
+  });
+
+  // Превращаем [[id|Слово]] в активную ссылку или пометку «в разработке»
+  function parseLinks(text) {
+    return text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (match, id, label) => {
+      const exists = corpusData.some(item => item.id === id);
+      if (exists) {
+        return `<span class="wiki-link" onclick="openCard('${id}')">${label}</span>`;
+      } else {
+        return `<span class="wiki-link-pending" title="Карточка «${label}» скоро появится в корпусе">${label}</span>`;
+      }
+    });
+  }
+
+  function stripLinks(text) {
+    return text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '$2');
+  }
+
+  function renderCards() {
+    const query = searchInput.value.toLowerCase();
+    const level = levelFilter.value;
+    const group = groupFilter.value;
+    grid.innerHTML = '';
+
+    const filtered = corpusData.filter(item => {
+      const matchesLevel = level === 'all' || item.level === level;
+      const matchesGroup = group === 'all' || item.group === group;
+      const matchesSearch = item.title.toLowerCase().includes(query) ||
+                            item.etymology.toLowerCase().includes(query) ||
+                            stripLinks(item.text).toLowerCase().includes(query);
+      return matchesLevel && matchesGroup && matchesSearch;
+    });
+
+    document.getElementById('corpusStats').textContent = `В корпусе статей: ${corpusData.length} • Показано: ${filtered.length}`;
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => openCard(item.id);
+      card.innerHTML = `
+        <div class="badge">${item.level} • ${item.group}</div>
+        <h3>${item.title}</h3>
+        <div class="etymology">${item.etymology}</div>
+        <div class="card-preview">${stripLinks(item.text)}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openCard(id) {
+    const item = corpusData.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById('modalLevel').textContent = `${item.level} • ${item.group}`;
+    document.getElementById('modalTitle').textContent = item.title;
+    document.getElementById('modalEtymology').textContent = item.etymology;
+    document.getElementById('modalText').innerHTML = parseLinks(item.text);
+    document.getElementById('modalSource').textContent = `Первоисточник: ${item.source}`;
+    modalOverlay.style.display = 'flex';
+  }
+
+  document.getElementById('closeModal').onclick = () => modalOverlay.style.display = 'none';
+  modalOverlay.onclick = (e) => { if (e.target === modalOverlay) modalOverlay.style.display = 'none'; };
+  searchInput.addEventListener('input', renderCards);
+  levelFilter.addEventListener('change', renderCards);
+  groupFilter.addEventListener('change', renderCards);
+
+  renderCards();
+</script>
+</body>
+</html>
